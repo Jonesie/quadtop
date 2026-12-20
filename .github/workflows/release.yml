@@ -10,15 +10,23 @@ on:
 permissions:
   contents: read
 
+env:
+  TAG: ${{ github.ref_name }}
+
 jobs:
-  release:
-    name: Build and publish
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
     env:
-      TARGET: x86_64-unknown-linux-musl
-      TAG: ${{ github.ref_name }}
+      TARGET: ${{ matrix.arch }}-unknown-linux-musl
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v6
 
@@ -32,24 +40,43 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-unknown-linux-musl
+          targets: ${{ env.TARGET }}
 
       - run: cargo test --locked
 
-      # musl makes one static file that runs on any x86-64 Linux, NixOS included.
+      # musl makes one static file that runs on any Linux with this processor, NixOS included.
       - run: cargo build --release --locked --target "$TARGET"
 
       - name: Package
         run: |
-          name="quadtop-$TAG-x86_64-linux"
+          name="quadtop-$TAG-$ARCH-linux"
           mkdir "$name"
           cp "target/$TARGET/release/quadtop" README.md LICENSE "$name"
           tar -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quadtop-${{ matrix.arch }}
+          path: quadtop-*.tar.gz*
+          if-no-files-found: error
+
+  # Runs only when every build has worked, so a release is never missing one.
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           flags=()
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi

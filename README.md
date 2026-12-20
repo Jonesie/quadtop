@@ -29,7 +29,7 @@ It suits a server with a monitor plugged in, and works just as well over SSH.
 
 Linux only.
 
-**Download:** get the latest x86-64 build from [Releases](https://github.com/Jonesie/quadtop/releases). It is a single file with no dependencies.
+**Download:** get the latest build from [Releases](https://github.com/Jonesie/quadtop/releases): `x86_64` for Intel and AMD, `aarch64` for 64-bit ARM such as a Raspberry Pi. It is a single file with no dependencies.
 
 **Nix:** try it without installing:
 
@@ -43,7 +43,7 @@ nix run github:Jonesie/quadtop
 inputs.quadtop.url = "github:Jonesie/quadtop";
 
 # in your configuration
-environment.systemPackages = [ inputs.quadtop.packages.x86_64-linux.default ];
+environment.systemPackages = [ inputs.quadtop.packages.x86_64-linux.default ]; # or aarch64-linux
 ```
 
 **Cargo:**
