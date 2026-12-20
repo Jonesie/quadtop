@@ -6,6 +6,10 @@ Four live charts for a text screen: CPU, memory, disk and network. Nothing else.
 
 It suits a server with a monitor plugged in, and works just as well over SSH.
 
+![quadtop showing CPU, memory, disk and network charts](screenshots/quadtop-web1-fake-cpu.png)
+
+*The CPU readings in this screenshot are sample data.*
+
 ```
 ┌ CPU 12% ────────────────────────────┐┌ Memory 25%  3.8 GB of 15.6 GB ──────┐
 │                                     ││                                     │
