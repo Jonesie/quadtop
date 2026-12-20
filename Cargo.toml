@@ -1,6 +1,6 @@
 [package]
 name = "quadtop"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "CPU, memory, disk and network charts for a text screen"
 license = "MIT"
