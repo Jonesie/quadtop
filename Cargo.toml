@@ -1,0 +1,15 @@
+[package]
+name = "quadtop"
+version = "0.1.0"
+edition = "2024"
+description = "CPU, memory, disk and network charts for a text screen"
+license = "MIT"
+repository = "https://github.com/Jonesie/quadtop"
+
+[dependencies]
+ratatui = "0.30.2"
+rustix = { version = "1.1.6", features = ["fs"] }
+
+[profile.release]
+lto = true
+strip = true
